@@ -13,7 +13,7 @@ An OpenVoiceOS STT plugin that runs Whisper models on the device through `pywhis
 | `scripts/` | Version bump scripts. No workflow file of this repository names them |
 | `Dockerfile` | A recipe that starts `ovos-stt-server` with this engine. No workflow file builds it |
 | `docs/` | The pages and `check_examples.py` |
-| `.github/workflows/` | Calls to the reusable workflows of `OpenVoiceOS/gh-automations` |
+| `.github/workflows/` | Calls to the reusable workflows of `OpenVoiceOS/gh-automations`. `conventional-label.yml` runs `bcoe/conventional-release-labels` |
 
 ## Setup and tests
 
@@ -30,7 +30,7 @@ The first test run downloads the `tiny` model. No workflow file runs `docs/check
 
 ## Rules
 
-- Pull requests go to `dev`. A merged pull request publishes an alpha (`release_workflow.yml`).
+- Pull requests go to `dev`. A merged pull request publishes an alpha (`release_workflow.yml`), unless it changes only documentation, or `allcontributors[bot]` or `pre-commit-ci[bot]` opened it.
 - A push to `master` publishes a stable release (`publish_stable.yml`).
 
 ## Checks

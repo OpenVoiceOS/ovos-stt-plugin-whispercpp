@@ -41,9 +41,11 @@ The [Whisper project](https://github.com/openai/whisper) describes the English-o
 
 The plugin accepts only the names in this table. It checks the name with an `assert`, so another name, such as `large-v3` or a file path, stops the load with an `AssertionError`.
 
+The plugin accepts `large`, but `pywhispercpp` 1.2.0 and later cannot download a model with that name. It logs `Invalid model name`, and it gets no model file. Use `medium` or a smaller model.
+
 ## Download
 
-The plugin creates the engine when it loads. At that time, `pywhispercpp` downloads the model if the computer does not have it. On Linux, the files are in `~/.local/share/pywhispercpp/models/`. The `tiny` model is about 74 MB. The [whisper.cpp README](https://github.com/ggerganov/whisper.cpp) gives the disk and memory use of each model.
+The plugin creates the engine when it loads. At that time, `pywhispercpp` downloads the model if the computer does not have it. This does not work for `large`. On Linux, the files are in `~/.local/share/pywhispercpp/models/`. The `tiny` model is about 74 MB. The [whisper.cpp README](https://github.com/ggerganov/whisper.cpp) gives the disk and memory use of each model.
 
 ## Fixed engine settings
 

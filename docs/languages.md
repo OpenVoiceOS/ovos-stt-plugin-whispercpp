@@ -20,6 +20,8 @@ With `auto`, the engine detects the language from the audio. An unsupported lang
 
 In the `language` argument, use `-` to separate the parts of a tag. The plugin does not split `pt_BR`.
 
+The base class of `ovos-plugin-manager` standardizes the `lang` value before step 2. It does not change the `language` argument. It changes `iw` to `he`, `jw` to `jv` and `tl` to `fil`. The engine lists `he`, but not `jv` or `fil`. Thus `lang` set to `jw` or `tl` gives `auto`. The [configuration presets](models.md) set `lang`, so this applies to them too.
+
 To get detection for each call, give `language="auto"` to `execute`. The `transcribe` method is different, see [Use the plugin](usage.md).
 
 The region has no effect. `pt-PT` and `pt-BR` send the same code.
@@ -45,7 +47,7 @@ The plugin has a table of 99 language codes. The table feeds the [configuration 
 
 The plugin does not support Kabyle (`kab`) or Marwari (`mwr`). If the engine does not list the code, the plugin sends `auto`.
 
-The [source of the plugin](../ovos_stt_plugin_whispercpp/__init__.py) holds the full table in `LANGUAGES`. It writes Hebrew as `iw` and Javanese as `jw`. This command prints the table from a clone:
+The [source of the plugin](../ovos_stt_plugin_whispercpp/__init__.py) holds the full table in `LANGUAGES`. The table writes Hebrew as `iw`, but the engine writes it as `he`. In the `language` argument, use `he`: with `iw`, the plugin sends `auto`. The table and the engine both write Javanese as `jw`, so `jv` also gives `auto`. This command prints the table from a clone:
 
 ```bash
 sed -n '/LANGUAGES = {/,/}/p' ovos_stt_plugin_whispercpp/__init__.py
