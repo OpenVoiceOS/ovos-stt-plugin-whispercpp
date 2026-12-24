@@ -41,7 +41,7 @@ The [Whisper project](https://github.com/openai/whisper) describes the English-o
 
 The plugin accepts only the names in this table. It checks the name with an `assert`, so another name, such as `large-v3` or a file path, stops the load with an `AssertionError`.
 
-The plugin accepts `large`, but `pywhispercpp` 1.2.0 and later cannot download a model with that name. It logs `Invalid model name`, and it gets no model file. Use `medium` or a smaller model.
+The plugin accepts `large`, but `pywhispercpp` 1.2.0 and later cannot download a model with that name. It logs `Invalid model name`, and it gets no model file. Use `medium` or a smaller model. [Issue #30](https://github.com/OpenVoiceOS/ovos-stt-plugin-whispercpp/issues/30) tracks this problem.
 
 ## Download
 

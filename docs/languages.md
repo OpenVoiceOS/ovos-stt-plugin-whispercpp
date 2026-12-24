@@ -22,7 +22,7 @@ In the `language` argument, use `-` to separate the parts of a tag. The plugin d
 
 The base class of `ovos-plugin-manager` standardizes the `lang` value before step 2. It does not change the `language` argument. It changes `iw` to `he` and `jw` to `jv`. The engine lists `he`, but not `jv`, so `lang` set to `jw` gives `auto`.
 
-The stable release 2.2.0 of `ovos-plugin-manager` also changes `tl` to `fil`, which the engine does not list, so `tl` gives `auto` too. The prerelease 2.12.5a1 keeps `tl`, which the engine lists. The [configuration presets](models.md) set `lang`, so this applies to them too.
+The stable release 2.2.0 of `ovos-plugin-manager` also changes `tl` to `fil`, which the engine does not list, so `tl` gives `auto` too. The prerelease 2.12.5a1 keeps `tl`, which the engine lists. The [configuration presets](models.md) set `lang`, so this applies to them too. [Issue #31](https://github.com/OpenVoiceOS/ovos-stt-plugin-whispercpp/issues/31) tracks this problem.
 
 To get detection for each call, give `language="auto"` to `execute`. The `transcribe` method is different, see [Use the plugin](usage.md).
 
