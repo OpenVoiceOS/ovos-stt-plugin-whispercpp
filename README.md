@@ -1,55 +1,81 @@
-## Description
+# ovos-stt-plugin-whispercpp
 
-This is an OpenVoiceOS speech-to-text (STT) plugin for [whisper.cpp](https://github.com/ggerganov/whisper.cpp), a C/C++ port of [OpenAI's Whisper](https://github.com/openai/whisper) automatic speech recognition model.
+<!-- agent-hint
+covers: what the plugin does, install, configuration, one Python example and the links into docs/
+source: ovos_stt_plugin_whispercpp/__init__.py, pyproject.toml, test/end2end/test_e2e_listener.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-whisper.cpp runs on the CPU and has these traits:
-
-- Plain C/C++ implementation with no dependencies
-- Native support for Apple silicon, optimized with Arm Neon and the Accelerate framework
-- AVX intrinsics support for x86 processors
-- Mixed F16 / F32 precision
-- Low memory use through Flash Attention and Flash Forward
-- No memory allocation at runtime
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text (STT) plugin transcribes speech with [whisper.cpp](https://github.com/ggerganov/whisper.cpp), through the [pywhispercpp](https://github.com/absadiki/pywhispercpp) Python binding. It runs OpenAI Whisper models on your device. The plugin downloads a model on first use.
 
 ## Install
 
 ```bash
-pip install ovos-stt-plugin-whispercpp
+uv pip install ovos-stt-plugin-whispercpp
 ```
+
+Run this command in the environment that runs OpenVoiceOS. The package requires `ovos-plugin-manager>=2.1.1,<3.0.0`. `pywhispercpp` describes its prebuilt PyPI wheels as CPU builds.
 
 ## Configuration
 
-The available models are `tiny.en`, `tiny`, `base.en`, `base`, `small.en`, `small`, `medium.en`, `medium`, and `large`.
+Add this to `mycroft.conf`, then restart OpenVoiceOS:
 
 ```json
+{
   "stt": {
     "module": "ovos-stt-plugin-whispercpp",
-    "ovos-stt-plugin-whispercpp": {
-        "model": "tiny"
-    }
+    "ovos-stt-plugin-whispercpp": {}
   }
+}
 ```
 
-## Models
+Put these keys in the `ovos-stt-plugin-whispercpp` section:
 
-The plugin downloads models automatically to `~/.local/share/pywhispercpp/models/{model_name}` on load.
+| Key | Default | Effect |
+|---|---|---|
+| `model` | `base` | The Whisper model to load. [Models](docs/models.md) lists the accepted names. |
+| `lang` | `stt.lang`, else the global `lang` | The language that the plugin uses when the caller gives none. |
 
-This table shows the disk space and memory each model uses.
+## Example
 
-| Model  | Disk   | Memory  |
-| ---    | ---    | ---     |
-| tiny   |  75 MB | ~280 MB |
-| base   | 142 MB | ~430 MB |
-| small  | 466 MB | ~1.0 GB |
-| medium | 1.5 GB | ~2.6 GB |
-| large  | 2.9 GB | ~4.7 GB |
+This example transcribes the test recording of this repository. Run it from the root of a clone.
 
-## Related projects
+```python
+from ovos_plugin_manager.utils.audio import AudioFile
+from ovos_stt_plugin_whispercpp import WhispercppSTT
 
-- [OpenVoiceOS/ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager), which loads and manages OVOS plugins, including this one
-- [ggerganov/whisper.cpp](https://github.com/ggerganov/whisper.cpp), the inference engine this plugin wraps
-- [openai/whisper](https://github.com/openai/whisper), the original Whisper model
+stt = WhispercppSTT(config={"model": "tiny"})
+
+with AudioFile("test/end2end/fixtures/command.wav") as source:
+    audio = source.read()
+
+print(stt.execute(audio, language="en"))
+```
+
+The recording says "what time is it in london". The end-to-end test requires that the transcript of the `tiny` model contains `time` or `london`.
+
+## Known problem
+
+[Issue #4](https://github.com/OpenVoiceOS/ovos-stt-plugin-whispercpp/issues/4) reports that the plugin sometimes returns the same transcript for every input.
+
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [Models](docs/models.md) | The model names, the download, the fixed engine settings |
+| [Languages](docs/languages.md) | How the plugin selects the language |
+| [Use the plugin](docs/usage.md) | Python calls, audio format, HTTP server |
+| [OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/stt-plugins-reference/) | The STT plugins of OpenVoiceOS |
+
+## Credits
+
+- [whisper.cpp](https://github.com/ggerganov/whisper.cpp), the inference engine
+- [OpenAI Whisper](https://github.com/openai/whisper), the models
+- [pywhispercpp](https://github.com/absadiki/pywhispercpp), the Python binding
+- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager), which loads the plugin
 
 ## License
 
-Apache-2.0
+[Apache-2.0](LICENSE)
