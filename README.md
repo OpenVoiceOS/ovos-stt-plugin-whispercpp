@@ -1,49 +1,81 @@
-## Description
+# ovos-stt-plugin-whispercpp
 
-OpenVoiceOS STT plugin for [whispercpp](https://github.com/ggerganov/whisper.cpp)
+<!-- agent-hint
+covers: what the plugin does, install, configuration, one Python example and the links into docs/
+source: ovos_stt_plugin_whispercpp/__init__.py, pyproject.toml, test/end2end/test_e2e_listener.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-High-performance inference of [OpenAI's Whisper](https://github.com/openai/whisper) automatic speech recognition (ASR) model:
-
-- Plain C/C++ implementation without dependencies
-- Apple silicon first-class citizen - optimized via Arm Neon and Accelerate framework
-- AVX intrinsics support for x86 architectures
-- Mixed F16 / F32 precision
-- Low memory usage (Flash Attention + Flash Forward)
-- Zero memory allocations at runtime
-- Runs on the CPU
-
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) speech-to-text (STT) plugin transcribes speech with [whisper.cpp](https://github.com/ggerganov/whisper.cpp), through the [pywhispercpp](https://github.com/absadiki/pywhispercpp) Python binding. It runs OpenAI Whisper models on your device. The plugin downloads a model on first use.
 
 ## Install
 
-`pip install ovos-stt-plugin-whispercpp`
+```bash
+uv pip install ovos-stt-plugin-whispercpp
+```
 
+Run this command in the environment that runs OpenVoiceOS. The package requires `ovos-plugin-manager>=2.1.1,<3.0.0`. `pywhispercpp` describes its prebuilt PyPI wheels as CPU builds.
 
 ## Configuration
 
-available models are `"tiny.en", "tiny", "base.en", "base", "small.en", "small", "medium.en", "medium", "large"`
+Add this to `mycroft.conf`, then restart OpenVoiceOS:
 
 ```json
+{
   "stt": {
     "module": "ovos-stt-plugin-whispercpp",
-    "ovos-stt-plugin-whispercpp": {
-        "model": "tiny"
-    }
+    "ovos-stt-plugin-whispercpp": {}
   }
- 
+}
 ```
 
-## Models
+Put these keys in the `ovos-stt-plugin-whispercpp` section:
 
-Models will be autodownloaded to `~/.local/share/pywhispercpp/models/{model_name}` when plugin is loaded
+| Key | Default | Effect |
+|---|---|---|
+| `model` | `base` | The Whisper model to load. [Models](docs/models.md) lists the accepted names. |
+| `lang` | `stt.lang`, else the global `lang` | The language that the plugin uses when the caller gives none. |
 
-Memory usage
+## Example
 
-| Model  | Disk   | Mem     |
-| ---    | ---    | ---     |
-| tiny   |  75 MB | ~280 MB |
-| base   | 142 MB | ~430 MB |
-| small  | 466 MB | ~1.0 GB |
-| medium | 1.5 GB | ~2.6 GB |
-| large  | 2.9 GB | ~4.7 GB |
+This example transcribes the test recording of this repository. Run it from the root of a clone.
 
+```python
+from ovos_plugin_manager.utils.audio import AudioFile
+from ovos_stt_plugin_whispercpp import WhispercppSTT
 
+stt = WhispercppSTT(config={"model": "tiny"})
+
+with AudioFile("test/end2end/fixtures/command.wav") as source:
+    audio = source.read()
+
+print(stt.execute(audio, language="en"))
+```
+
+The recording says "what time is it in london". The end-to-end test requires that the transcript of the `tiny` model contains `time` or `london`.
+
+## Known problem
+
+[Issue #4](https://github.com/OpenVoiceOS/ovos-stt-plugin-whispercpp/issues/4) reports that the plugin sometimes returns the same transcript for every input.
+
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [Models](docs/models.md) | The model names, the download, the fixed engine settings |
+| [Languages](docs/languages.md) | How the plugin selects the language |
+| [Use the plugin](docs/usage.md) | Python calls, audio format, HTTP server |
+| [OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/stt-plugins-reference/) | The STT plugins of OpenVoiceOS |
+
+## Credits
+
+- [whisper.cpp](https://github.com/ggerganov/whisper.cpp), the inference engine
+- [OpenAI Whisper](https://github.com/openai/whisper), the models
+- [pywhispercpp](https://github.com/absadiki/pywhispercpp), the Python binding
+- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager), which loads the plugin
+
+## License
+
+[Apache-2.0](LICENSE)
